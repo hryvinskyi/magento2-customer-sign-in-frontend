@@ -1,0 +1,12 @@
+parameters:
+    level: 10
+    phpVersion: 80100
+    paths:
+        - .
+    excludePaths:
+        - vendor (?)
+    bootstrapFiles:
+        - ../../../../vendor/autoload.php
+        - ../../../../dev/tests/integration/framework/autoload.php
+    scanDirectories:
+        - ../../../../dev/tests/integration/framework

@@ -1,0 +1,73 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <preference for="Hryvinskyi\CustomerSignInFrontend\Model\StepUpResponderInterface"
+                type="Hryvinskyi\CustomerSignInFrontend\Model\StepUpResponder"/>
+    <preference for="Hryvinskyi\CustomerSignInFrontend\Model\OutcomeResponderInterface"
+                type="Hryvinskyi\CustomerSignInFrontend\Model\OutcomeResponder"/>
+    <preference for="Hryvinskyi\CustomerSignInFrontend\Model\NewRecoveryCodesFlashInterface"
+                type="Hryvinskyi\CustomerSignInFrontend\Model\NewRecoveryCodesFlash"/>
+    <preference for="Hryvinskyi\CustomerSignInFrontend\Model\CustomerDataCacheInterface"
+                type="Hryvinskyi\CustomerSignInFrontend\Model\CustomerDataCacheCookie"/>
+    <preference for="Hryvinskyi\CustomerSignInFrontend\Model\AfterSignInDestinationInterface"
+                type="Hryvinskyi\CustomerSignInFrontend\Model\AccountRedirectDestination"/>
+    <preference for="Hryvinskyi\CustomerSignInFrontend\Model\RefusalMessagesInterface"
+                type="Hryvinskyi\CustomerSignInFrontend\Model\RefusalMessages"/>
+    <preference for="Hryvinskyi\CustomerSignInFrontend\Model\SecondStepSetUpGateInterface"
+                type="Hryvinskyi\CustomerSignInFrontend\Model\SecondStepSetUpGate"/>
+
+    <virtualType name="HryvinskyiCustomerSignInFrontendAddressedResultFactory"
+                 type="Magento\Framework\Controller\ResultFactory">
+        <arguments>
+            <argument name="typeMap" xsi:type="array">
+                <item name="redirect" xsi:type="array">
+                    <item name="type" xsi:type="const">Magento\Framework\Controller\ResultFactory::TYPE_REDIRECT</item>
+                    <item name="class" xsi:type="string">Hryvinskyi\CustomerSignInFrontend\Model\Result\AddressedRedirect</item>
+                </item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="HryvinskyiCustomerSignInFrontendAddressedAccountRedirect"
+                 type="Magento\Customer\Model\Account\Redirect">
+        <arguments>
+            <argument name="resultFactory" xsi:type="object">HryvinskyiCustomerSignInFrontendAddressedResultFactory</argument>
+        </arguments>
+    </virtualType>
+    <type name="Hryvinskyi\CustomerSignInFrontend\Model\AccountRedirectDestination">
+        <arguments>
+            <argument name="accountRedirect" xsi:type="object">HryvinskyiCustomerSignInFrontendAddressedAccountRedirect</argument>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\CustomerSignInFrontend\Model\StepUpResponder">
+        <arguments>
+            <argument name="session" xsi:type="object">Magento\Customer\Model\Session\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\CustomerSignInFrontend\Model\NewRecoveryCodesFlash">
+        <arguments>
+            <argument name="session" xsi:type="object">Magento\Customer\Model\Session\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\CustomerSignInFrontend\Model\SignedInCustomer">
+        <arguments>
+            <argument name="session" xsi:type="object">Magento\Customer\Model\Session\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\CustomerSignInFrontend\Model\PlatformSignInDestination">
+        <arguments>
+            <argument name="session" xsi:type="object">Magento\Customer\Model\Session\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\CustomerSignInFrontend\Controller\Security\Index">
+        <arguments>
+            <argument name="session" xsi:type="object">Magento\Customer\Model\Session\Proxy</argument>
+        </arguments>
+    </type>
+</config>

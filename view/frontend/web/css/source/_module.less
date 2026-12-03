@@ -1,0 +1,73 @@
+/*
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+
+//
+//  The sign-in form's other ways to sign in: a rule with "or" on it, then the actions, stacked full width on narrow
+//  screens and side by side from @screen__m. An action's element with the class `customer-signin-alternatives-group`
+//  lays its children out as actions of the row; one with `customer-signin-alternatives-line` takes a line of its own
+//  below them (a message).
+//  _____________________________________________
+
+& when (@media-common = true) {
+    .customer-signin-alternatives {
+        clear: both;
+        padding-top: @indent__m;
+    }
+
+    .customer-signin-alternatives-separator {
+        align-items: center;
+        color: @text__color__muted;
+        display: flex;
+        font-size: @font-size__s;
+        margin-bottom: @indent__base;
+        text-transform: uppercase;
+
+        &:before,
+        &:after {
+            border-top: 1px solid @border-color__base;
+            content: '';
+            flex: 1 1 0;
+        }
+
+        > span {
+            padding: 0 @indent__s;
+        }
+    }
+
+    .customer-signin-alternatives-actions {
+        display: flex;
+        flex-direction: column;
+        gap: @indent__s;
+
+        .action {
+            width: 100%;
+            margin: 0;
+        }
+    }
+
+    .customer-signin-alternatives-group {
+        display: contents;
+    }
+
+    .customer-signin-alternatives-line {
+        margin: 0;
+    }
+}
+
+.media-width(@extremum, @break) when (@extremum = 'min') and (@break = @screen__m) {
+    .customer-signin-alternatives-actions {
+        flex-direction: row;
+        flex-wrap: wrap;
+
+        .action {
+            width: auto;
+        }
+    }
+
+    .customer-signin-alternatives-line {
+        flex-basis: 100%;
+    }
+}

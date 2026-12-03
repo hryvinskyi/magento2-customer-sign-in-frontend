@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" layout="1column"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <head>
+        <title>Finish signing in</title>
+    </head>
+    <body>
+        <referenceBlock name="page.main.title">
+            <action method="setPageTitle">
+                <argument translate="true" name="title" xsi:type="string">Finish signing in</argument>
+            </action>
+        </referenceBlock>
+        <referenceContainer name="content">
+            <!-- Prints the waiting customer's sign-in methods: private, never stored by the full-page cache -->
+            <block class="Magento\Framework\View\Element\Template"
+                   name="customer.signin.verify"
+                   template="Hryvinskyi_CustomerSignInFrontend::verify.phtml"
+                   cacheable="false">
+                <arguments>
+                    <argument name="view_model" xsi:type="object">Hryvinskyi\CustomerSignInFrontend\ViewModel\Pending</argument>
+                </arguments>
+                <!-- Each sign-in method that answers a second step adds one block here -->
+                <container name="customer.signin.verify.methods" as="methods" label="Second-step methods"/>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

@@ -1,0 +1,47 @@
+{
+    "name": "hryvinskyi/magento2-customer-sign-in-frontend",
+    "description": "Storefront pages of the customer sign-in suite: the second-step page, the Sign-in & Security account page, the redirects after a password sign-in that waits for a second step, recovery codes, and the layout containers sign-in methods plug into.",
+    "type": "magento2-module",
+    "version": "1.0.0",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Volodymyr Hryvinskyi",
+            "email": "volodymyr@hryvinskyi.com"
+        }
+    ],
+    "require": {
+        "php": "~8.1.0||~8.2.0||~8.3.0||~8.4.0||~8.5.0",
+        "hryvinskyi/magento2-customer-sign-in": "^1.0",
+        "hryvinskyi/magento2-customer-sign-in-api": "^1.0",
+        "magento/framework": "*",
+        "magento/module-customer": "*",
+        "magento/module-store": "*",
+        "magento/module-theme": "*",
+        "psr/log": "^1.1 || ^2.0 || ^3.0"
+    },
+    "require-dev": {
+        "hryvinskyi/magento2-clock": "^1.0",
+        "hryvinskyi/magento2-customer-sign-in-email": "^1.0",
+        "hryvinskyi/magento2-customer-sign-in-passkey": "^1.0",
+        "hryvinskyi/magento2-customer-sign-in-sms": "^1.0",
+        "hryvinskyi/magento2-customer-sign-in-totp": "^1.0",
+        "hryvinskyi/magento2-webauthn": "^1.0",
+        "magento/module-sales": "*"
+    },
+    "suggest": {
+        "hryvinskyi/magento2-customer-sign-in-email": "needed only to run this package's browser specs",
+        "hryvinskyi/magento2-customer-sign-in-passkey": "needed only to run this package's account deletion test and browser specs",
+        "hryvinskyi/magento2-customer-sign-in-sms": "needed only to run this package's account deletion test",
+        "hryvinskyi/magento2-customer-sign-in-totp": "needed only to run this package's account deletion test and browser specs",
+        "magento/module-sales": "needed only to run this package's integration tests"
+    },
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "Hryvinskyi\\CustomerSignInFrontend\\": ""
+        }
+    }
+}

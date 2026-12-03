@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="customer_account"/>
+    <head>
+        <title>Sign-in &amp; Security</title>
+    </head>
+    <body>
+        <referenceBlock name="page.main.title">
+            <action method="setPageTitle">
+                <argument translate="true" name="title" xsi:type="string">Sign-in &amp; Security</argument>
+            </action>
+        </referenceBlock>
+        <referenceContainer name="content">
+            <!-- Prints the customer's sign-in methods and new recovery codes: private, never stored by the full-page cache -->
+            <block class="Magento\Framework\View\Element\Template"
+                   name="customer.signin.security"
+                   template="Hryvinskyi_CustomerSignInFrontend::security.phtml"
+                   cacheable="false">
+                <arguments>
+                    <argument name="recovery_view_model" xsi:type="object">Hryvinskyi\CustomerSignInFrontend\ViewModel\RecoveryCodes</argument>
+                    <argument name="security_view_model" xsi:type="object">Hryvinskyi\CustomerSignInFrontend\ViewModel\Security</argument>
+                </arguments>
+                <!-- Each sign-in method a customer can add adds its section here -->
+                <container name="customer.signin.security.sections" as="sections" label="Sign-in method sections"/>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Customer\Controller\Account\LoginPost">
+        <plugin name="hryvinskyi_customer_sign_in_frontend_send_parked_sign_in_to_second_step"
+                type="Hryvinskyi\CustomerSignInFrontend\Plugin\Customer\SendParkedSignInToSecondStep"/>
+    </type>
+    <type name="Magento\Customer\Controller\Ajax\Login">
+        <plugin name="hryvinskyi_customer_sign_in_frontend_send_parked_ajax_sign_in_to_second_step"
+                type="Hryvinskyi\CustomerSignInFrontend\Plugin\Customer\SendParkedAjaxSignInToSecondStep"/>
+    </type>
+    <type name="Magento\Customer\Model\Session">
+        <plugin name="hryvinskyi_customer_sign_in_frontend_send_owed_second_step_to_set_up"
+                type="Hryvinskyi\CustomerSignInFrontend\Plugin\Customer\SendOwedSecondStepToSetUp"/>
+    </type>
+    <type name="Hryvinskyi\CustomerSignInFrontend\Plugin\Customer\SendOwedSecondStepToSetUp">
+        <arguments>
+            <!-- The shared response the customer session writes its own redirect to -->
+            <argument name="response" xsi:type="object">Magento\Framework\App\Response\Http</argument>
+        </arguments>
+    </type>
+    <!-- Both lists live in the storefront area only, and a module adds its items in its own etc/frontend/di.xml:
+         an area's array argument replaces the one the global di.xml declares, so items split between the two would
+         drop one side -->
+    <type name="Hryvinskyi\CustomerSignInFrontend\Model\SecondStepSetUpGate">
+        <arguments>
+            <argument name="openRequests" xsi:type="array">
+                <!-- The sign-in suite's own pages and endpoints, Sign-in & Security and every method's set-up -->
+                <item name="customer_sign_in" xsi:type="string">customersignin</item>
+                <!-- Signing out, which the platform's account check also asks the customer session about -->
+                <item name="sign_out" xsi:type="string">customer_account_logout</item>
+            </argument>
+            <argument name="exemptions" xsi:type="array"/>
+        </arguments>
+    </type>
+</config>

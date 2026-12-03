@@ -1,0 +1,38 @@
+<?php
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+
+/**
+ * The sign-in form's other ways to sign in: a rule with "or" on it, and the actions the sign-in method modules add
+ *
+ * Printed only when one of the actions prints something. The section is printed among the form's additional fields,
+ * before the form's sign-in button, and hidden; its widget moves it to right after the form's actions toolbar and
+ * shows it there, so the page does not jump. Without JavaScript the section stays hidden. The hidden root carries no
+ * class, since a theme's rule for a class outweighs the `hidden` attribute.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+
+use Hryvinskyi\CustomerSignInFrontend\ViewModel\LoginAlternatives;
+
+$alternatives = $block->getData('view_model');
+$actions = $block->getChildHtml('actions');
+if (!$alternatives instanceof LoginAlternatives || trim($actions) === '') {
+    return;
+}
+?>
+<div id="customer-signin-alternatives" hidden>
+    <div class="customer-signin-alternatives">
+        <div class="customer-signin-alternatives-separator"><span><?= $escaper->escapeHtml(__('or')) ?></span></div>
+        <div class="customer-signin-alternatives-actions">
+            <?= /* @noEscape */ $actions ?>
+        </div>
+    </div>
+</div>
+<script type="text/x-magento-init">
+    <?= /* @noEscape */ $alternatives->getInitJson('#customer-signin-alternatives') ?>
+</script>

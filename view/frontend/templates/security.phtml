@@ -1,0 +1,81 @@
+<?php
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+
+/**
+ * The Sign-in & Security page: the notice of the store's second-step requirement while the customer owes a second
+ * step, each method's section, then the recovery codes with the codes just created
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+
+use Hryvinskyi\CustomerSignInFrontend\ViewModel\RecoveryCodes;
+use Hryvinskyi\CustomerSignInFrontend\ViewModel\Security;
+
+$recovery = $block->getData('recovery_view_model');
+$security = $block->getData('security_view_model');
+if (!$recovery instanceof RecoveryCodes || !$security instanceof Security) {
+    return;
+}
+$newCodes = $recovery->takeNewCodes();
+$secondStepNotice = $security->getSecondStepNotice();
+?>
+<div class="customer-signin-security">
+    <?php if ($secondStepNotice !== null): ?>
+        <div class="message notice">
+            <span><?= $escaper->escapeHtml($secondStepNotice) ?></span>
+        </div>
+    <?php endif; ?>
+    <p class="customer-signin-security-intro">
+        <?= $escaper->escapeHtml(
+            __('Choose how you sign in to your account. To add or remove a method you need to have signed in recently.')
+        ) ?>
+    </p>
+
+    <?= $block->getChildHtml('sections') ?>
+
+    <?php if ($recovery->isShown()): ?>
+        <div class="block customer-signin-recovery">
+            <div class="block-title">
+                <strong><?= $escaper->escapeHtml(__('Recovery codes')) ?></strong>
+            </div>
+            <div class="block-content">
+                <?php if ($newCodes !== []): ?>
+                    <?php $saveThem = __(
+                        'Save these recovery codes somewhere safe. Each code works once. They will not be shown again.'
+                    ); ?>
+                    <div class="message warning">
+                        <span><?= $escaper->escapeHtml($saveThem) ?></span>
+                    </div>
+                    <ul class="customer-signin-recovery-codes">
+                        <?php foreach ($newCodes as $code): ?>
+                            <li><code><?= $escaper->escapeHtml($code) ?></code></li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php endif; ?>
+                <p>
+                    <?= $escaper->escapeHtml(__('Unused recovery codes: %1', $recovery->getRemaining())) ?>
+                </p>
+                <form class="form customer-signin-recovery-regenerate"
+                      method="post"
+                      action="<?= $escaper->escapeUrl($block->getUrl('customersignin/recovery/regenerate')) ?>">
+                    <?= $block->getBlockHtml('formkey') ?>
+                    <p class="note">
+                        <?= $escaper->escapeHtml(__('New codes replace your current ones, which stop working.')) ?>
+                    </p>
+                    <div class="actions-toolbar">
+                        <div class="primary">
+                            <button type="submit" class="action primary">
+                                <span><?= $escaper->escapeHtml(__('Create new recovery codes')) ?></span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    <?php endif; ?>
+</div>

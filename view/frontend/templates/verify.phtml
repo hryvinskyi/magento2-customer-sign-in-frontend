@@ -1,0 +1,82 @@
+<?php
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+
+/**
+ * The second-step page: the attempts left, each method's block, the recovery-code form and the cancel form
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+
+use Hryvinskyi\CustomerSignInFrontend\ViewModel\Pending;
+
+$pending = $block->getData('view_model');
+if (!$pending instanceof Pending) {
+    return;
+}
+?>
+<div class="customer-signin-verify">
+    <?php if ($pending->hasFailedAttempts()): ?>
+        <p class="customer-signin-verify-attempts">
+            <?= $escaper->escapeHtml(__('You have %1 attempts left.', $pending->getAttemptsLeft())) ?>
+        </p>
+    <?php endif; ?>
+
+    <?= $block->getChildHtml('methods') ?>
+
+    <?php if ($pending->hasRecoveryCodes()): ?>
+        <form class="form customer-signin-recovery"
+              method="post"
+              action="<?= $escaper->escapeUrl($block->getUrl('customersignin/recovery/verify')) ?>">
+            <?= $block->getBlockHtml('formkey') ?>
+            <fieldset class="fieldset">
+                <legend class="legend"><span><?= $escaper->escapeHtml(__('Use a recovery code')) ?></span></legend>
+                <p class="field note">
+                    <?= $escaper->escapeHtml(__(
+                        'Cannot use your second step? Enter one of the recovery codes you saved. Each code works once.'
+                    )) ?>
+                </p>
+                <div class="field required">
+                    <label class="label" for="customer-signin-recovery-code">
+                        <span><?= $escaper->escapeHtml(__('Recovery code')) ?></span>
+                    </label>
+                    <div class="control">
+                        <input type="text"
+                               name="code"
+                               id="customer-signin-recovery-code"
+                               class="input-text"
+                               autocomplete="off"
+                               inputmode="text"
+                               autocapitalize="characters"
+                               spellcheck="false"
+                               required>
+                    </div>
+                </div>
+            </fieldset>
+            <div class="actions-toolbar">
+                <div class="primary">
+                    <button type="submit" class="action primary">
+                        <span><?= $escaper->escapeHtml(__('Sign in with a recovery code')) ?></span>
+                    </button>
+                </div>
+            </div>
+        </form>
+    <?php endif; ?>
+
+    <form class="form customer-signin-cancel"
+          method="post"
+          action="<?= $escaper->escapeUrl($block->getUrl('customersignin/verify/cancel')) ?>">
+        <?= $block->getBlockHtml('formkey') ?>
+        <div class="actions-toolbar">
+            <div class="secondary">
+                <button type="submit" class="action">
+                    <span><?= $escaper->escapeHtml(__('Cancel')) ?></span>
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
