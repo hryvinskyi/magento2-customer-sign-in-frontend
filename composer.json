@@ -2,7 +2,7 @@
     "name": "hryvinskyi/magento2-customer-sign-in-frontend",
     "description": "Storefront pages of the customer sign-in suite: the second-step page, the Sign-in & Security account page, the redirects after a password sign-in that waits for a second step, recovery codes, and the layout containers sign-in methods plug into.",
     "type": "magento2-module",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "license": "MIT",
     "authors": [
         {
@@ -30,8 +30,11 @@
         "magento/module-sales": "*"
     },
     "suggest": {
+        "hryvinskyi/magento2-customer-sign-in-checkout": "Sends a customer who owes a second step from the checkout page to Sign-in & Security",
         "hryvinskyi/magento2-customer-sign-in-email": "needed only to run this package's browser specs",
+        "hryvinskyi/magento2-customer-sign-in-login-as-customer": "Lets an administrator who uses Login as Customer past a second step the customer owes",
         "hryvinskyi/magento2-customer-sign-in-passkey": "needed only to run this package's account deletion test and browser specs",
+        "hryvinskyi/magento2-customer-sign-in-privacy-consent": "Keeps the privacy consents page of My Account open for a customer who owes a second step",
         "hryvinskyi/magento2-customer-sign-in-sms": "needed only to run this package's account deletion test",
         "hryvinskyi/magento2-customer-sign-in-totp": "needed only to run this package's account deletion test and browser specs",
         "magento/module-sales": "needed only to run this package's integration tests"
