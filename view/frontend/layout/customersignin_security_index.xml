@@ -20,7 +20,7 @@
         </referenceBlock>
         <referenceContainer name="content">
             <!-- Prints the customer's sign-in methods and new recovery codes: private, never stored by the full-page cache -->
-            <block class="Magento\Framework\View\Element\Template"
+            <block class="Hryvinskyi\CustomerSignInFrontend\Block\Security"
                    name="customer.signin.security"
                    template="Hryvinskyi_CustomerSignInFrontend::security.phtml"
                    cacheable="false">
@@ -28,8 +28,11 @@
                     <argument name="recovery_view_model" xsi:type="object">Hryvinskyi\CustomerSignInFrontend\ViewModel\RecoveryCodes</argument>
                     <argument name="security_view_model" xsi:type="object">Hryvinskyi\CustomerSignInFrontend\ViewModel\Security</argument>
                 </arguments>
-                <!-- Each sign-in method a customer can add adds its section here -->
+                <!-- Each sign-in method a customer can add adds its section here; an optional alternative_label
+                     argument offers it instead of the first section while the customer sets up a first second step -->
                 <container name="customer.signin.security.sections" as="sections" label="Sign-in method sections"/>
+                <!-- Shown in place of the sections while an enrolment admission holds the customer back: what lifts the hold -->
+                <container name="customer.signin.security.held" as="held" label="What lets the customer add a sign-in method"/>
             </block>
         </referenceContainer>
     </body>

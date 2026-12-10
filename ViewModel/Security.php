@@ -11,6 +11,7 @@ namespace Hryvinskyi\CustomerSignInFrontend\ViewModel;
 
 use Hryvinskyi\CustomerSignInApi\Api\CustomerFactorsInterface;
 use Hryvinskyi\CustomerSignInApi\Api\Data\FactorInterface;
+use Hryvinskyi\CustomerSignInApi\Api\EnrolmentAdmissionInterface;
 use Hryvinskyi\CustomerSignInApi\Api\RecentSignInInterface;
 use Hryvinskyi\CustomerSignInApi\Api\SecondStepRequirementInterface;
 use Hryvinskyi\CustomerSignInFrontend\Model\SignedInCustomer;
@@ -44,6 +45,7 @@ class Security implements ArgumentInterface
      * @param SecondStepRequirementInterface $requirement
      * @param StoreManagerInterface $stores
      * @param SignInNotices $notices
+     * @param EnrolmentAdmissionInterface $admissions
      */
     public function __construct(
         private readonly SignedInCustomer $customer,
@@ -53,7 +55,8 @@ class Security implements ArgumentInterface
         private readonly FormKey $formKey,
         private readonly SecondStepRequirementInterface $requirement,
         private readonly StoreManagerInterface $stores,
-        private readonly SignInNotices $notices
+        private readonly SignInNotices $notices,
+        private readonly EnrolmentAdmissionInterface $admissions
     ) {
     }
 
@@ -74,6 +77,39 @@ class Security implements ArgumentInterface
         }
 
         return (string) $this->notices->secondStepRequired();
+    }
+
+    /**
+     * Whether the signed-in customer is setting up their first second step
+     *
+     * True while they have no factor whose method makes a second step due. The page then shows the first method's
+     * section and folds each later one behind the words that offer it instead.
+     *
+     * @return bool False when nobody is signed in
+     */
+    public function isFirstSetUp(): bool
+    {
+        $customerId = $this->customer->getId();
+
+        return $customerId !== null && !$this->factors->requiresVerification($customerId);
+    }
+
+    /**
+     * Get why the signed-in customer may not add a sign-in method now, worded for them
+     *
+     * While it is not null the page offers no method and shows what lifts the hold instead.
+     *
+     * @return string|null Null when they may add one, or when nobody is signed in
+     */
+    public function getSetUpHold(): ?string
+    {
+        $customerId = $this->customer->getId();
+        if ($customerId === null) {
+            return null;
+        }
+        $refusal = $this->admissions->refusal($customerId);
+
+        return $refusal === null ? null : $refusal->render();
     }
 
     /**

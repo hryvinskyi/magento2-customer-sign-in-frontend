@@ -5,6 +5,28 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-10
+
+### Added
+- A guided first second step on **Sign-in & Security**: while the customer has none, a section that gives an
+  `alternative_label` argument after the first one is folded under those words (`Block\Security` renders the
+  sections one by one; `ViewModel\Security::isFirstSetUp()`).
+- A hold on adding a method: while an enrolment admission refuses the customer, the page shows its reason and the
+  new container `customer.signin.security.held` in place of the sections (`ViewModel\Security::getSetUpHold()`).
+
+- `Model\RefusalNoticesInterface` (`@api`): the storefront's sentence for each refusal reason, implemented by
+  `Model\SignInNotices`.
+- The sentence for `RefusalReason::NetworkLimited`: `Too many failed sign-ins came from your network. Try again
+  later.`; the visitor stays on the second-step page.
+
+### Changed
+- The second-step page tells why a waiting sign-in ended before it sends the visitor to the sign-in page: `Your
+  sign-in took too long and has ended. Sign in again.` once the time limit passed, `There were too many wrong
+  entries. Sign in again.` once its entries were used up. The recovery-code form sends such a visitor through that
+  page, so it says the same. Without any waiting sign-in the page still redirects without a message.
+- The page's main block is `Block\Security`.
+- Requires `hryvinskyi/magento2-customer-sign-in` and `-api` 1.1.
+
 ## [1.0.1] - 2026-12-09
 
 ### Added

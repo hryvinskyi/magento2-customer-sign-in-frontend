@@ -9,10 +9,12 @@ declare(strict_types=1);
 
 namespace Hryvinskyi\CustomerSignInFrontend\Test\Integration\Controller;
 
+use Hryvinskyi\CustomerSignIn\Model\ResourceModel\PendingSignInStore;
 use Hryvinskyi\CustomerSignInApi\Api\SignInFlowInterface;
 use Hryvinskyi\CustomerSignInFrontend\Test\Integration\Fixture\Container;
 use Hryvinskyi\CustomerSignInFrontend\Test\Integration\Fixture\StorefrontTestCase;
 use Magento\Customer\Test\Fixture\Customer as CustomerFixture;
+use Magento\Framework\App\ResourceConnection;
 use Magento\TestFramework\Fixture\AppArea;
 use Magento\TestFramework\Fixture\DataFixture;
 use Magento\TestFramework\Fixture\DbIsolation;
@@ -25,7 +27,9 @@ use Magento\TestFramework\Fixture\DbIsolation;
  * - one of the customer's recovery codes signs them in once, makes the browser drop the customer data it cached as
  *   a guest, and e-mails the customer; the same code in a later sign-in is refused;
  * - without a waiting sign-in the page sends the visitor to the sign-in page, and cancelling discards the waiting
- *   sign-in.
+ *   sign-in;
+ * - a waiting sign-in that took too long, or whose entries were used up, sends the visitor to the sign-in page with
+ *   the reason.
  */
 #[AppArea('frontend')]
 #[DbIsolation(true)]
@@ -93,6 +97,39 @@ class SecondStepPageTest extends StorefrontTestCase
         $this->get('customersignin/verify');
 
         self::assertStringContainsString('customer/account/login', $this->location());
+        self::assertSame([], $this->messages('error'), 'No sign-in ended here, so there is nothing to explain');
+    }
+
+    #[DataFixture(CustomerFixture::class, as: 'customer')]
+    public function testASignInThatTookTooLongIsToldSoOnTheSecondStepPage(): void
+    {
+        $customerId = Container::fixtureId('customer');
+        $this->enrolSecondStep($customerId);
+        $this->signInWithPassword(Container::fixtureEmail('customer'));
+        $this->startedADayAgo($customerId);
+        $this->nextRequest();
+
+        $this->get('customersignin/verify');
+
+        self::assertStringContainsString('customer/account/login', $this->location());
+        self::assertSame(['Your sign-in took too long and has ended. Sign in again.'], $this->messages('error'));
+    }
+
+    #[DataFixture(CustomerFixture::class, as: 'customer')]
+    public function testASignInWhoseEntriesWereUsedUpIsToldSoOnTheSecondStepPage(): void
+    {
+        $this->enrolSecondStep(Container::fixtureId('customer'));
+        $this->signInWithPassword(Container::fixtureEmail('customer'));
+        for ($entry = 1; $entry <= 5; $entry++) {
+            $this->nextRequest();
+            $this->post('customersignin/recovery/verify', ['code' => 'WRONG-CODE' . $entry]);
+        }
+        $this->nextRequest();
+
+        $this->get('customersignin/verify');
+
+        self::assertStringContainsString('customer/account/login', $this->location());
+        self::assertSame(['There were too many wrong entries. Sign in again.'], $this->messages('error'));
     }
 
     #[DataFixture(CustomerFixture::class, as: 'customer')]
@@ -106,5 +143,21 @@ class SecondStepPageTest extends StorefrontTestCase
 
         self::assertNull(Container::get(SignInFlowInterface::class)->pending());
         self::assertStringContainsString('customer/account/login', $this->location());
+    }
+
+    /**
+     * Move the start of the customer's waiting sign-in a day back, past any time limit of a second step
+     *
+     * @param int $customerId
+     * @return void
+     */
+    private function startedADayAgo(int $customerId): void
+    {
+        $resource = Container::get(ResourceConnection::class);
+        $resource->getConnection()->update(
+            $resource->getTableName(PendingSignInStore::TABLE),
+            ['started_at' => gmdate('Y-m-d H:i:s', time() - 86400)],
+            ['customer_id = ?' => $customerId]
+        );
     }
 }

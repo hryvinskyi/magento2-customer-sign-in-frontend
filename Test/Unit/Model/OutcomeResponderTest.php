@@ -120,6 +120,11 @@ class OutcomeResponderTest extends TestCase
                 'This sign-in was started on another website. Sign in again.',
                 self::SIGN_IN_PAGE,
             ],
+            'too many failures from the network' => [
+                RefusalReason::NetworkLimited,
+                'Too many failed sign-ins came from your network. Try again later.',
+                self::SECOND_STEP_PAGE,
+            ],
         ];
     }
 

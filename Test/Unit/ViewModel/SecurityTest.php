@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Hryvinskyi\CustomerSignInFrontend\Test\Unit\ViewModel;
 
 use Hryvinskyi\CustomerSignInApi\Api\CustomerFactorsInterface;
+use Hryvinskyi\CustomerSignInApi\Api\EnrolmentAdmissionInterface;
 use Hryvinskyi\CustomerSignInApi\Api\RecentSignInInterface;
 use Hryvinskyi\CustomerSignInApi\Api\SecondStepRequirementInterface;
 use Hryvinskyi\CustomerSignInFrontend\Model\SignedInCustomer;
@@ -73,7 +74,8 @@ class SecurityTest extends TestCase
             $this->createStub(FormKey::class),
             $requirement,
             $this->createConfiguredStub(StoreManagerInterface::class, ['getWebsite' => $website]),
-            new SignInNotices()
+            new SignInNotices(),
+            $this->createStub(EnrolmentAdmissionInterface::class)
         );
     }
 }

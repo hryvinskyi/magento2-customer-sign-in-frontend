@@ -122,7 +122,8 @@ class OutcomeResponder implements OutcomeResponderInterface
             RefusalReason::NotYours,
             RefusalReason::MethodNotAllowed,
             RefusalReason::WrongCode,
-            RefusalReason::TooManyFailures => self::SECOND_STEP_PAGE,
+            RefusalReason::TooManyFailures,
+            RefusalReason::NetworkLimited => self::SECOND_STEP_PAGE,
         };
     }
 

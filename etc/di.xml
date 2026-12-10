@@ -18,6 +18,8 @@
                 type="Hryvinskyi\CustomerSignInFrontend\Model\CustomerDataCacheCookie"/>
     <preference for="Hryvinskyi\CustomerSignInFrontend\Model\AfterSignInDestinationInterface"
                 type="Hryvinskyi\CustomerSignInFrontend\Model\AccountRedirectDestination"/>
+    <preference for="Hryvinskyi\CustomerSignInFrontend\Model\RefusalNoticesInterface"
+                type="Hryvinskyi\CustomerSignInFrontend\Model\SignInNotices"/>
     <preference for="Hryvinskyi\CustomerSignInFrontend\Model\RefusalMessagesInterface"
                 type="Hryvinskyi\CustomerSignInFrontend\Model\RefusalMessages"/>
     <preference for="Hryvinskyi\CustomerSignInFrontend\Model\SecondStepSetUpGateInterface"

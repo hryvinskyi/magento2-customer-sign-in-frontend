@@ -9,7 +9,11 @@
  * The Sign-in & Security page: the notice of the store's second-step requirement while the customer owes a second
  * step, each method's section, then the recovery codes with the codes just created
  *
- * @var \Magento\Framework\View\Element\Template $block
+ * While the customer sets up their first second step, the first section is shown and each later one is folded behind
+ * the words that offer its method instead. While the store holds the customer back from adding a method, the reason
+ * and what lifts the hold are shown in place of the sections.
+ *
+ * @var \Hryvinskyi\CustomerSignInFrontend\Block\Security $block
  * @var \Magento\Framework\Escaper $escaper
  */
 
@@ -23,6 +27,8 @@ if (!$recovery instanceof RecoveryCodes || !$security instanceof Security) {
 }
 $newCodes = $recovery->takeNewCodes();
 $secondStepNotice = $security->getSecondStepNotice();
+$hold = $security->getSetUpHold();
+$firstSetUp = $security->isFirstSetUp();
 ?>
 <div class="customer-signin-security">
     <?php if ($secondStepNotice !== null): ?>
@@ -36,7 +42,23 @@ $secondStepNotice = $security->getSecondStepNotice();
         ) ?>
     </p>
 
-    <?= $block->getChildHtml('sections') ?>
+    <?php if ($hold !== null): ?>
+        <div class="message notice customer-signin-held">
+            <span><?= $escaper->escapeHtml($hold) ?></span>
+        </div>
+        <?= $block->getChildHtml('held') ?>
+    <?php else: ?>
+        <?php foreach ($block->getSections() as $position => $section): ?>
+            <?php if ($firstSetUp && $position > 0 && $section['alternative'] !== null): ?>
+                <details class="customer-signin-alternative">
+                    <summary><?= $escaper->escapeHtml($section['alternative']) ?></summary>
+                    <?= /* @noEscape */ $section['html'] ?>
+                </details>
+            <?php else: ?>
+                <?= /* @noEscape */ $section['html'] ?>
+            <?php endif; ?>
+        <?php endforeach; ?>
+    <?php endif; ?>
 
     <?php if ($recovery->isShown()): ?>
         <div class="block customer-signin-recovery">

@@ -15,15 +15,10 @@ use Magento\Framework\Phrase;
 /**
  * The sentences the storefront's sign-in pages tell a visitor, each translated
  */
-class SignInNotices
+class SignInNotices implements RefusalNoticesInterface
 {
     /**
-     * Why a step of the sign-in was refused, in the words the visitor reads
-     *
-     * Each member of the closed set of reasons has a sentence of its own.
-     *
-     * @param RefusalReason $reason
-     * @return Phrase
+     * @inheritDoc
      */
     public function refusal(RefusalReason $reason): Phrase
     {
@@ -38,6 +33,7 @@ class SignInNotices
                 'There were too many wrong entries for this account. Try again later.'
             ),
             RefusalReason::WrongWebsite => __('This sign-in was started on another website. Sign in again.'),
+            RefusalReason::NetworkLimited => __('Too many failed sign-ins came from your network. Try again later.'),
         };
     }
 

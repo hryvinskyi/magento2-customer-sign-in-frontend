@@ -2,7 +2,7 @@
     "name": "hryvinskyi/magento2-customer-sign-in-frontend",
     "description": "Storefront pages of the customer sign-in suite: the second-step page, the Sign-in & Security account page, the redirects after a password sign-in that waits for a second step, recovery codes, and the layout containers sign-in methods plug into.",
     "type": "magento2-module",
-    "version": "1.0.1",
+    "version": "1.1.0",
     "license": "MIT",
     "authors": [
         {
@@ -12,8 +12,8 @@
     ],
     "require": {
         "php": "~8.1.0||~8.2.0||~8.3.0||~8.4.0||~8.5.0",
-        "hryvinskyi/magento2-customer-sign-in": "^1.0",
-        "hryvinskyi/magento2-customer-sign-in-api": "^1.0",
+        "hryvinskyi/magento2-customer-sign-in": "^1.1",
+        "hryvinskyi/magento2-customer-sign-in-api": "^1.1",
         "magento/framework": "*",
         "magento/module-customer": "*",
         "magento/module-store": "*",

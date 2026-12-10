@@ -31,9 +31,11 @@ A step that does not work shows one of these messages:
 | Message | When | The customer goes to |
 |---|---|---|
 | `That did not work. Try again.` | A wrong entry, with attempts left. | **Finish signing in** |
-| `There were too many wrong entries. Sign in again.` | The attempts of this sign-in are used up. | The sign-in page |
+| `There were too many wrong entries. Sign in again.` | The attempts of this sign-in are used up; the second-step page shows it too when it opens after that. | The sign-in page |
 | `There were too many wrong entries for this account. Try again later.` | The account reached its wrong entries for the hour, across all its sign-ins. | **Finish signing in** |
-| `Your sign-in has ended. Sign in again.` | No sign-in waits any more: it was cancelled, or the time limit for the second step passed. | The sign-in page |
+| `Your sign-in took too long and has ended. Sign in again.` | The time limit for the second step passed: shown by the second-step page, the recovery-code form and the passkey prompt alike. | The sign-in page |
+| `Your sign-in has ended. Sign in again.` | No sign-in waits any more: it was cancelled or finished. | The sign-in page |
+| `Too many failed sign-ins came from your network. Try again later.` | A rule of the store counts failed sign-ins per network, and the visitor's network reached its limit. | **Finish signing in** |
 | `This sign-in method cannot finish this sign-in.` | The method is not one of this customer's. | **Finish signing in** |
 | `This sign-in method is not available here.` | The method cannot do this step: it cannot answer a second step, or it is switched off and cannot start a sign-in. | **Finish signing in**, or the sign-in page when no sign-in waits |
 | `This sign-in was started on another website. Sign in again.` | The sign-in began on another website of the store. | The sign-in page |
@@ -43,11 +45,13 @@ A step that does not work shows one of these messages:
 
 **My Account** lists **Sign-in & Security** right after **Account Information**. The page opens with `Choose how you sign in to your account. To add or remove a method you need to have signed in recently.`, then one section for each installed sign-in method, then **Recovery codes**. A visitor who is not signed in goes to the sign-in page and comes back here after signing in.
 
+- **The first second step.** While the customer has no passkey, authenticator app or phone, the page shows the first method's section, and folds each later method that offers itself instead under its words (**Use an authenticator app instead**). Once the customer has a second step, every section shows as it is.
+- **A hold on adding a method.** While a package of the store holds the customer back from adding a method (an e-mail confirmation of the first second step, for example), the page shows its reason in place of the sections, with what lifts the hold.
 - **Removing a method.** Each method section has its own button (**Remove**, **Turn off**). The page then shows `<name> was removed.`, where the name is the passkey's name, the masked phone number or **Authenticator app**. Recovery codes have no remove button: they go with the customer's last second-step method. While the store requires a second step from the customer's group, the last second-step method stays: the page shows `Your store requires a second sign-in step. Add another method before you remove this one.`
 - **A second step the store requires.** While the customer owes one (see the next section), the page opens with the notice `Your store requires a second sign-in step for your account. Set one up below to continue.` An administrator signed in as the customer sees it too.
 - **Recovery codes.** A customer gets ten codes with their first passkey, authenticator app or phone, and loses them with their last one. The section shows only to a customer who has a second step: `Unused recovery codes: <N>` and the button **Create new recovery codes**, with the note `New codes replace your current ones, which stop working.`
 - **New recovery codes** show once, under `Save these recovery codes somewhere safe. Each code works once. They will not be shown again.` After **Create new recovery codes** the page also says `New recovery codes were created. Your earlier codes no longer work.`
-- **A recent sign-in.** Adding or removing a method and creating new recovery codes need a sign-in within the last 15 minutes (the **Recent Sign-in Window** setting). A customer who signed in earlier is signed out and sent to the sign-in page with `For your security, sign in again to change your sign-in methods.` After signing in, they come back to **Sign-in & Security**. A password sign-in and a sign-in with one of the suite's methods both count.
+- **A recent sign-in.** Adding or removing a method and creating new recovery codes need a sign-in within the last 15 minutes (the **Recent Sign-in Window** setting). A customer who signed in earlier is signed out and sent to the sign-in page with `For your security, sign in again to change your sign-in methods.` After signing in, they come back to **Sign-in & Security**. A password sign-in, a storefront registration and a sign-in with one of the suite's methods all count.
 - **Emails.** The customer gets an email when a method is added or removed and when a recovery code is used, while **Email Customers About Changes** is **Yes**.
 - **Other failures.** A failure that is not a refusal shows `Something went wrong. Try again.` and is written to the store's exception log.
 
@@ -153,7 +157,9 @@ A sign-in method module adds its controllers to the `customersignin` route and i
 </referenceContainer>
 ```
 
-**3. A section on Sign-in & Security.** Add a block to `customer.signin.security.sections` in the handle `customersignin_security_index`. `ViewModel\Security` lists the customer's factors of one method. A section removes a factor by posting `factor_id` and `form_key` to `getRemoveUrl()`, which removes a factor of any method after the recent-sign-in check.
+**3. A section on Sign-in & Security.** Add a block to `customer.signin.security.sections` in the handle `customersignin_security_index`. `ViewModel\Security` lists the customer's factors of one method. A section removes a factor by posting `factor_id` and `form_key` to `getRemoveUrl()`, which removes a factor of any method after the recent-sign-in check. Give the block the argument `alternative_label` (translated) to offer the method instead of the first section while the customer sets up their first second step; a section without one is always shown open. The sections render in the container's order: `before="-"` puts a method first.
+
+**3a. What lifts a hold on adding a method.** While an `EnrolmentAdmissionInterface` of the API package refuses the customer, the page shows its reason and the container `customer.signin.security.held` in place of the sections. A package that holds customers back puts there what lets them go on.
 
 **4. An action among the sign-in page's other ways to sign in.** Add a block to `customer.signin.login.alternatives` in the handle `customer_account_login`, and let it print nothing where the method is switched off: the section is printed only when one of its actions prints something, and shows while one element with the class `action` in it is not hidden. Name no other method's block; `before="-"` and `after="-"` place an action first or last. The email code's entry:
 
@@ -183,6 +189,7 @@ What an action may rely on:
 |---|---|
 | `Model\StepUpResponderInterface::respond(): ?ResultInterface` | Call first in every action that adds a factor. `null` lets the change go on; a result signs the customer out with the step-up notice, and the action returns it unchanged. |
 | `Model\OutcomeResponderInterface` | `respond()` answers a `SignInOutcomeInterface` with a redirect, `respondJson()` with `{ok, redirectUrl}` or `{ok: false, message, redirectUrl?}` for a page script. A finished sign-in goes where the platform's sign-in goes; a due second step goes to **Finish signing in**; a refusal shows its message. |
+| `Model\RefusalNoticesInterface::refusal(RefusalReason): Phrase` | The storefront's sentence for each refusal reason, the ones in the table above. A page or page script of another package words a refusal with it, so the customer reads one reason the same way everywhere. |
 | `Model\RefusalMessagesInterface::show(\Throwable)` | Shows a `SignInRefusedException` in its own words, and any other failure as `Something went wrong. Try again.`, logged. |
 | `Model\NewRecoveryCodesFlashInterface` | `put()` the recovery codes an enrolment returned, then redirect to `customersignin/security`, which shows them once. |
 | `ViewModel\Pending` | `getFactorsOfMethod()`, `getAttemptsLeft()`, `hasFailedAttempts()`, `hasRecoveryCodes()` for the waiting sign-in. |
