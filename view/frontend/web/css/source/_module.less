@@ -9,6 +9,9 @@
 //  screens and side by side from @screen__m. An action's element with the class `customer-signin-alternatives-group`
 //  lays its children out as actions of the row; one with `customer-signin-alternatives-line` takes a line of its own
 //  below them (a message).
+//
+//  The recovery codes just created: one panel with the codes in two columns, so that they are read, copied and
+//  printed as one list.
 //  _____________________________________________
 
 & when (@media-common = true) {
@@ -54,6 +57,29 @@
 
     .customer-signin-alternatives-line {
         margin: 0;
+    }
+
+    .customer-signin-recovery-codes {
+        border: 1px solid @border-color__base;
+        box-sizing: border-box;
+        display: inline-grid;
+        gap: @indent__s @indent__base;
+        grid-template-columns: repeat(2, max-content);
+        list-style: none;
+        margin: 0 0 @indent__base;
+        max-width: 100%;
+        padding: @indent__base;
+
+        > li {
+            margin: 0;
+        }
+
+        code {
+            background: none;
+            font-size: @font-size__base;
+            padding: 0;
+            white-space: nowrap;
+        }
     }
 }
 
