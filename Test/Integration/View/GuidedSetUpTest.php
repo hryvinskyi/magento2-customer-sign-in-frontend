@@ -33,9 +33,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The Sign-in & Security page guides a customer through their first second step:
- * - while they have none, a section that offers its method instead of the first one is folded behind those words,
- *   and a section that offers nothing is shown open;
- * - once they have one, every section is shown as it is;
+ * - while they have none, every method's section is shown as a choice beside the others, none folded away;
+ * - once they have one, every section is shown as it is, with no choices;
  * - while the store holds them back from adding a method, the reason is shown and no section is.
  */
 #[AppArea('frontend')]
@@ -43,8 +42,6 @@ use PHPUnit\Framework\TestCase;
 #[Cache('layout', false)]
 class GuidedSetUpTest extends TestCase
 {
-    private const FOLDED = '#<details class="customer-signin-alternative">\s*'
-        . '<summary>Use the second instead</summary>\s*SECOND-SECTION\s*</details>#';
 
     /**
      * @var TestMethods
@@ -66,18 +63,16 @@ class GuidedSetUpTest extends TestCase
     }
 
     #[DataFixture(CustomerFixture::class, as: 'customer')]
-    public function testAFirstSetUpShowsTheFirstSectionAndFoldsTheAlternative(): void
+    public function testAFirstSetUpShowsEveryMethodAsAChoiceBesideTheOthers(): void
     {
         Container::get(Session::class)->loginById(Container::fixtureId('customer'));
 
         $html = $this->render();
 
-        self::assertMatchesRegularExpression(self::FOLDED, $html);
-        self::assertStringContainsString(
-            'FIRST-SECTION',
-            (string) preg_replace('#<details.*?</details>#s', '', $html),
-            'A section that offers no alternative is shown open.'
-        );
+        $choices = substr($html, (int) strpos($html, '<div class="customer-signin-choices">'));
+        self::assertStringContainsString('<div class="customer-signin-choice">FIRST-SECTION</div>', $choices);
+        self::assertStringContainsString('<div class="customer-signin-choice">SECOND-SECTION</div>', $choices);
+        self::assertStringNotContainsString('<details', $html);
     }
 
     #[DataFixture(CustomerFixture::class, as: 'customer')]
@@ -90,7 +85,7 @@ class GuidedSetUpTest extends TestCase
 
         $html = $this->render();
 
-        self::assertStringNotContainsString('<details', $html);
+        self::assertStringNotContainsString('customer-signin-choice', $html);
         self::assertStringContainsString('FIRST-SECTION', $html);
         self::assertStringContainsString('SECOND-SECTION', $html);
     }
@@ -119,7 +114,7 @@ class GuidedSetUpTest extends TestCase
     }
 
     /**
-     * Render the page's main block with two method sections, the second offering its method instead of the first
+     * Render the page's main block with two method sections
      *
      * @return string
      */
@@ -133,9 +128,7 @@ class GuidedSetUpTest extends TestCase
             . '<block class="Magento\Framework\View\Element\Text" name="test.first">'
             . '<arguments><argument name="text" xsi:type="string">FIRST-SECTION</argument></arguments></block>'
             . '<block class="Magento\Framework\View\Element\Text" name="test.second">'
-            . '<arguments><argument name="text" xsi:type="string">SECOND-SECTION</argument>'
-            . '<argument name="alternative_label" xsi:type="string">Use the second instead</argument>'
-            . '</arguments></block>'
+            . '<arguments><argument name="text" xsi:type="string">SECOND-SECTION</argument></arguments></block>'
             . '</referenceContainer>'
         );
 

@@ -6,9 +6,13 @@
  */
 
 /**
- * The second-step page: the attempts left, each method's block, the recovery-code form and the cancel form
+ * The second-step page: one card with the page's messages, the attempts left, the panel shown, the ways to the other
+ * panels and the way back
  *
- * @var \Magento\Framework\View\Element\Template $block
+ * Under the panel its prompt is shown when a help link or a link to another panel follows it. The way back is the
+ * link to the home panel while another one is shown, and the form that cancels the sign-in on the home panel.
+ *
+ * @var \Hryvinskyi\CustomerSignInFrontend\Block\Verify $block
  * @var \Magento\Framework\Escaper $escaper
  */
 
@@ -18,65 +22,63 @@ $pending = $block->getData('view_model');
 if (!$pending instanceof Pending) {
     return;
 }
+$panel = $block->getShownPanel();
+$switches = $block->getSwitchLinks();
+$home = $block->getHomeLink();
+$help = $panel['help'] ?? null;
+$prompt = ($help !== null || $switches !== []) ? ($panel['prompt'] ?? null) : null;
 ?>
 <div class="customer-signin-verify">
-    <?php if ($pending->hasFailedAttempts()): ?>
-        <p class="customer-signin-verify-attempts">
-            <?= $escaper->escapeHtml(__('You have %1 attempts left.', $pending->getAttemptsLeft())) ?>
-        </p>
-    <?php endif; ?>
+    <div class="customer-signin-verify-card">
+        <?= $block->getChildHtml('page.messages') ?>
+        <?php if ($pending->hasFailedAttempts()): ?>
+            <p class="customer-signin-verify-attempts">
+                <?= $escaper->escapeHtml(__('You have %1 attempts left.', $pending->getAttemptsLeft())) ?>
+            </p>
+        <?php endif; ?>
 
-    <?= $block->getChildHtml('methods') ?>
+        <?php if ($panel !== null): ?>
+            <div class="customer-signin-verify-panel"
+                 data-panel="<?= $escaper->escapeHtmlAttr($panel['code']) ?>">
+                <?= /* @noEscape */ $panel['html'] ?>
+            </div>
+        <?php endif; ?>
 
-    <?php if ($pending->hasRecoveryCodes()): ?>
-        <form class="form customer-signin-recovery"
-              method="post"
-              action="<?= $escaper->escapeUrl($block->getUrl('customersignin/recovery/verify')) ?>">
-            <?= $block->getBlockHtml('formkey') ?>
-            <fieldset class="fieldset">
-                <legend class="legend"><span><?= $escaper->escapeHtml(__('Use a recovery code')) ?></span></legend>
-                <p class="field note">
-                    <?= $escaper->escapeHtml(__(
-                        'Cannot use your second step? Enter one of the recovery codes you saved. Each code works once.'
-                    )) ?>
-                </p>
-                <div class="field required">
-                    <label class="label" for="customer-signin-recovery-code">
-                        <span><?= $escaper->escapeHtml(__('Recovery code')) ?></span>
-                    </label>
-                    <div class="control">
-                        <input type="text"
-                               name="code"
-                               id="customer-signin-recovery-code"
-                               class="input-text"
-                               autocomplete="off"
-                               inputmode="text"
-                               autocapitalize="characters"
-                               spellcheck="false"
-                               required>
-                    </div>
-                </div>
-            </fieldset>
-            <div class="actions-toolbar">
-                <div class="primary">
-                    <button type="submit" class="action primary">
-                        <span><?= $escaper->escapeHtml(__('Sign in with a recovery code')) ?></span>
+        <?php if ($prompt !== null || $help !== null || $switches !== []): ?>
+            <div class="customer-signin-verify-other">
+                <?php if ($prompt !== null): ?>
+                    <p class="customer-signin-verify-prompt"><?= $escaper->escapeHtml($prompt) ?></p>
+                <?php endif; ?>
+                <?php if ($help !== null): ?>
+                    <a class="action customer-signin-verify-switch customer-signin-verify-help"
+                       href="<?= $escaper->escapeUrl($help['url']) ?>">
+                        <span><?= $escaper->escapeHtml($help['label']) ?></span>
+                    </a>
+                <?php endif; ?>
+                <?php foreach ($switches as $switch): ?>
+                    <a class="action customer-signin-verify-switch"
+                       href="<?= $escaper->escapeUrl($switch['url']) ?>">
+                        <span><?= $escaper->escapeHtml($switch['label']) ?></span>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+
+        <div class="customer-signin-verify-back">
+            <?php if ($home !== null): ?>
+                <a class="action back" href="<?= $escaper->escapeUrl($home['url']) ?>">
+                    <span><?= $escaper->escapeHtml($home['label']) ?></span>
+                </a>
+            <?php else: ?>
+                <form class="form customer-signin-cancel"
+                      method="post"
+                      action="<?= $escaper->escapeUrl($block->getUrl('customersignin/verify/cancel')) ?>">
+                    <?= $block->getBlockHtml('formkey') ?>
+                    <button type="submit" class="action back">
+                        <span><?= $escaper->escapeHtml(__('Back to sign in')) ?></span>
                     </button>
-                </div>
-            </div>
-        </form>
-    <?php endif; ?>
-
-    <form class="form customer-signin-cancel"
-          method="post"
-          action="<?= $escaper->escapeUrl($block->getUrl('customersignin/verify/cancel')) ?>">
-        <?= $block->getBlockHtml('formkey') ?>
-        <div class="actions-toolbar">
-            <div class="secondary">
-                <button type="submit" class="action">
-                    <span><?= $escaper->escapeHtml(__('Cancel')) ?></span>
-                </button>
-            </div>
+                </form>
+            <?php endif; ?>
         </div>
-    </form>
+    </div>
 </div>

@@ -1,6 +1,6 @@
 # Customer sign-in pages for the Magento storefront
 
-The storefront half of the customer sign-in suite. It adds two pages: **Finish signing in**, where a customer whose account has a second step finishes a password sign-in, and **Sign-in & Security** in My Account, where a customer manages their sign-in methods and recovery codes. It also asks for a recent sign-in before a customer changes their methods, sends a signed-in customer who owes the second step the store requires to **Sign-in & Security** to set one up, and gives the sign-in page a place for other ways to sign in. It adds no sign-in method of its own: the method packages (email code, passkey, authenticator app, text message) place their parts on these pages.
+The storefront half of the customer sign-in suite. It adds two pages: **Two-step verification**, where a customer whose account has a second step finishes a password sign-in, and **Sign-in & Security** in My Account, where a customer manages their sign-in methods and recovery codes. It also asks for a recent sign-in before a customer changes their methods, sends a signed-in customer who owes the second step the store requires to **Sign-in & Security** to set one up, and gives the sign-in page a place for other ways to sign in. It adds no sign-in method of its own: the method packages (email code, passkey, authenticator app, text message) place their parts on these pages.
 
 ## What the customer sees
 
@@ -10,19 +10,22 @@ On the sign-in page, right under the sign-in form's **Sign In** button and **For
 
 The section shows while at least one of its buttons shows (a passkey button shows only on a browser with passkeys), and only once the page's script has run: without JavaScript it stays hidden. Pressing Enter in the sign-in form signs in with the password.
 
-### Finish signing in
+### Two-step verification
 
 A customer whose account has a second step (a passkey, an authenticator app or a phone) enters their email and password as usual. When the password is right, they are not signed in yet:
 
-- From the sign-in page, they go to the **Finish signing in** page.
+- From the sign-in page, they go to the **Two-step verification** page.
 - From the sign-in pop-up, they go to the same page, which says **Finish signing in with your second step.**
 
-The page shows:
+The page is one card, 440 pixels wide on a wide screen and the full width of a narrow one. It shows one way to confirm it is the customer at a time, called a panel. Each method package adds its own panel; this package adds the recovery code's. The card shows, from top to bottom:
 
+- The page's messages, such as `That did not work. Try again.`
 - `You have <N> attempts left.`, once an entry did not work.
-- One part for each of the customer's second-step methods: the code form of the authenticator app, **Send a code to …** for a phone, **Use a passkey** for a passkey. Each method package adds its own part.
-- **Use a recovery code**, with the field **Recovery code** and the button **Sign in with a recovery code**, while the customer has recovery codes.
-- **Cancel**, which ends the waiting sign-in and returns to the sign-in page.
+- The panel shown. Without a choice it is the first panel the customer has, in this order: the passkey's, the authenticator app's, the text message's, then the panels of other packages, and the recovery code's last. The recovery code's panel has the heading **Sign in with a recovery code**, the field **Recovery code** and the button **Verify and sign in**, and shows only while the customer has recovery codes.
+- The panel's question, such as **Can't access your authenticator app?**, followed by the store's help link (see *Configuration*) and one link for each other panel (**Use a recovery code instead**). The question shows only when a link follows it.
+- On the first panel, **Back to sign in**, which ends the waiting sign-in and returns to the sign-in page. On any other panel, the link back to the first one in its place (**Use authenticator app instead**).
+
+A link to another panel opens the same page with that panel. The page keeps the customer's choice for the waiting sign-in: after a wrong entry the same panel shows again, and a new sign-in starts on the first panel. A choice of a panel the page does not offer (a method switched off, recovery codes used up) shows the first panel.
 
 After the second step the customer goes where the store's own sign-in would have sent them: back to the page that asked them to sign in, or to My Account when **Redirect Customer to Account Dashboard after Logging in** (**Customers** > **Customer Configuration** > **Login Options**) is **Yes**. A visitor who opens the page with no sign-in waiting goes to the sign-in page.
 
@@ -30,22 +33,22 @@ A step that does not work shows one of these messages:
 
 | Message | When | The customer goes to |
 |---|---|---|
-| `That did not work. Try again.` | A wrong entry, with attempts left. | **Finish signing in** |
+| `That did not work. Try again.` | A wrong entry, with attempts left. | **Two-step verification** |
 | `There were too many wrong entries. Sign in again.` | The attempts of this sign-in are used up; the second-step page shows it too when it opens after that. | The sign-in page |
-| `There were too many wrong entries for this account. Try again later.` | The account reached its wrong entries for the hour, across all its sign-ins. | **Finish signing in** |
+| `There were too many wrong entries for this account. Try again later.` | The account reached its wrong entries for the hour, across all its sign-ins. | **Two-step verification** |
 | `Your sign-in took too long and has ended. Sign in again.` | The time limit for the second step passed: shown by the second-step page, the recovery-code form and the passkey prompt alike. | The sign-in page |
 | `Your sign-in has ended. Sign in again.` | No sign-in waits any more: it was cancelled or finished. | The sign-in page |
-| `Too many failed sign-ins came from your network. Try again later.` | A rule of the store counts failed sign-ins per network, and the visitor's network reached its limit. | **Finish signing in** |
-| `This sign-in method cannot finish this sign-in.` | The method is not one of this customer's. | **Finish signing in** |
-| `This sign-in method is not available here.` | The method cannot do this step: it cannot answer a second step, or it is switched off and cannot start a sign-in. | **Finish signing in**, or the sign-in page when no sign-in waits |
+| `Too many failed sign-ins came from your network. Try again later.` | A rule of the store counts failed sign-ins per network, and the visitor's network reached its limit. | **Two-step verification** |
+| `This sign-in method cannot finish this sign-in.` | The method is not one of this customer's. | **Two-step verification** |
+| `This sign-in method is not available here.` | The method cannot do this step: it cannot answer a second step, or it is switched off and cannot start a sign-in. | **Two-step verification**, or the sign-in page when no sign-in waits |
 | `This sign-in was started on another website. Sign in again.` | The sign-in began on another website of the store. | The sign-in page |
-| `Enter one of your recovery codes.` | The recovery-code form was sent empty. | **Finish signing in** |
+| `Enter one of your recovery codes.` | The recovery-code form was sent empty. | **Two-step verification** |
 
 ### Sign-in & Security
 
 **My Account** lists **Sign-in & Security** right after **Account Information**. The page opens with `Choose how you sign in to your account. To add or remove a method you need to have signed in recently.`, then one section for each installed sign-in method, then **Recovery codes**. A visitor who is not signed in goes to the sign-in page and comes back here after signing in.
 
-- **The first second step.** While the customer has no passkey, authenticator app or phone, the page shows the first method's section, and folds each later method that offers itself instead under its words (**Use an authenticator app instead**). Once the customer has a second step, every section shows as it is.
+- **The first second step.** While the customer has no passkey, authenticator app or phone and more than one method can be added, the page says `Choose one of these ways to confirm it is you when you sign in.` and shows the methods' sections side by side as choices of equal weight, one under the other on a narrow screen. Once the customer has a second step, every section shows as it is.
 - **A hold on adding a method.** While a package of the store holds the customer back from adding a method (an e-mail confirmation of the first second step, for example), the page shows its reason in place of the sections, with what lifts the hold.
 - **Removing a method.** Each method section has its own button (**Remove**, **Turn off**). The page then shows `<name> was removed.`, where the name is the passkey's name, the masked phone number or **Authenticator app**. Recovery codes have no remove button: they go with the customer's last second-step method. While the store requires a second step from the customer's group, the last second-step method stays: the page shows `Your store requires a second sign-in step. Add another method before you remove this one.`
 - **A second step the store requires.** While the customer owes one (see the next section), the page opens with the notice `Your store requires a second sign-in step for your account. Set one up below to continue.` An administrator signed in as the customer sees it too.
@@ -68,11 +71,28 @@ Once the customer has added a passkey, an authenticator app or a phone, every pa
 
 ## Configuration
 
-The package has no settings of its own. These settings of the sign-in engine decide what the two pages do. They are under **Stores** > **Settings** > **Configuration** > **Customers** > **Sign-in Methods** > **General**, and the README of `hryvinskyi/magento2-customer-sign-in` describes the whole group.
+### Help link of the second-step page
+
+**Stores** > **Settings** > **Configuration** > **Customers** > **Sign-in Methods** > **Two-Step Verification Page**. Both settings can be set per website and per store view.
+
+| Setting | Path | Default | Effect |
+|---|---|---|---|
+| **Help Link Address** | `customer_sign_in/second_step_page/help_url` | empty | Where a customer who has no recovery code turns for help, shown under the recovery code's panel after **Don't have a recovery code?**. A full address with the scheme `http:`, `https:`, `mailto:` or `tel:` is used as it is; an address with any other scheme shows no link; an address without a scheme is a path of the store, such as `contact` or `faq?topic=sign-in`, added to the store's address as it is written. Empty shows no help link. |
+| **Help Link Text** | `customer_sign_in/second_step_page/help_label` | empty | The words of the help link. Empty shows **Contact us**. |
+
+```bash
+bin/magento config:set --scope=websites --scope-code=<website_code> customer_sign_in/second_step_page/help_url contact
+```
+
+`<website_code>` is the code of the website, as **Stores** > **All Stores** lists it. Run it from the Magento root.
+
+### Settings of the sign-in engine
+
+These settings of the sign-in engine decide what the two pages do. They are under **Stores** > **Settings** > **Configuration** > **Customers** > **Sign-in Methods** > **General**, and the README of `hryvinskyi/magento2-customer-sign-in` describes the whole group.
 
 | Setting | Path | Scope | Default | Effect here |
 |---|---|---|---|---|
-| **Second Step Time Limit (minutes)** | `customer_sign_in/general/pending_lifetime` | Website | `10` | How long **Finish signing in** waits after the password. |
+| **Second Step Time Limit (minutes)** | `customer_sign_in/general/pending_lifetime` | Website | `10` | How long **Two-step verification** waits after the password. |
 | **Second Step Attempts** | `customer_sign_in/general/pending_attempts` | Website | `5` | The `<N>` of `You have <N> attempts left.` for a new sign-in. |
 | **Wrong Second Step Entries per Hour** | `customer_sign_in/general/verify_failures_per_hour` | Website | `10` | Wrong entries one customer may make in an hour, across all their sign-ins. |
 | **Recent Sign-in Window (minutes)** | `customer_sign_in/general/recent_sign_in_window` | Website | `15` | How recent a sign-in must be to change methods or create new recovery codes. |
@@ -80,14 +100,14 @@ The package has no settings of its own. These settings of the sign-in engine dec
 | **Require a Second Step** | `customer_sign_in/general/require_second_step` | Website | `0` (**No**) | **Yes**: a customer of the chosen groups who has no second step is sent to **Sign-in & Security** and sees its notice. |
 | **Customer Groups That Need a Second Step** | `customer_sign_in/general/require_second_step_groups` | Website | none | The groups the requirement covers; with none chosen it covers nobody. The requirement also covers nobody while no passkey, authenticator app or text message method is switched on for the website. |
 
-The package has no switch. A customer without a second step never sees **Finish signing in**. **Sign-in & Security** stays in My Account when every method is switched off; what each method's section shows then is in that method package's README.
+The package has no switch. A customer without a second step never sees **Two-step verification**. **Sign-in & Security** stays in My Account when every method is switched off; what each method's section shows then is in that method package's README.
 
 ## Requirements
 
 - Magento Open Source or Adobe Commerce 2.4.x with a Luma-based theme. The suite is built and tested on 2.4.9.
 - PHP 8.1 to 8.5.
-- `hryvinskyi/magento2-customer-sign-in-api` ^1.0 and `hryvinskyi/magento2-customer-sign-in` ^1.0.
-- The platform's Customer, Store and Theme modules.
+- `hryvinskyi/magento2-customer-sign-in-api` ^1.1 and `hryvinskyi/magento2-customer-sign-in` ^1.1.
+- The platform's Config, Customer, Store and Theme modules.
 
 ## Installation
 
@@ -118,15 +138,16 @@ Verify on the storefront: open the sign-in page; with a method package installed
 
 | Where | What |
 |---|---|
-| Storefront route | frontName `customersignin`: `verify/index` (GET), `verify/cancel` (POST), `recovery/verify` (POST, `code`), `recovery/regenerate` (POST), `security/index` (GET), `security/remove` (POST, `factor_id`). Every POST carries the form key. |
+| Storefront route | frontName `customersignin`: `verify/index` (GET, `method`: the code of the panel to show), `verify/cancel` (POST), `recovery/verify` (POST, `code`), `recovery/regenerate` (POST), `security/index` (GET), `security/remove` (POST, `factor_id`). Every POST carries the form key. |
 | Layout handles | `customersignin_verify_index`, `customersignin_security_index`, `customer_account` (the account link `customer-account-navigation-sign-in-security-link`, sort order 175) and `customer_account_login` (the block `customer.signin.login.alternatives.section`, last in the sign-in form's `form.additional.info`, cacheable). |
-| Containers | `customer.signin.verify.methods` on **Finish signing in**; `customer.signin.security.sections` on **Sign-in & Security**; `customer.signin.login.alternatives` on the sign-in page. |
-| Templates | `verify.phtml`, `security.phtml` (both blocks `cacheable="false"`), `login/alternatives.phtml`. |
-| Script and styles | `js/login-alternatives` moves the sign-in page's section to right after the form's actions toolbar and shows it. `web/css/source/_module.less` styles the section; Luma and Blank based themes compile it. |
-| Plugins (storefront) | `after` on `Magento\Customer\Controller\Account\LoginPost::execute` and `Magento\Customer\Controller\Ajax\Login::execute`: a request that parked a sign-in for its second step answers with the **Finish signing in** page. `after` on `Magento\Customer\Model\Session::authenticate` (`Plugin\Customer\SendOwedSecondStepToSetUp`): answers `false` and redirects to `customersignin/security` when `Model\SecondStepSetUpGateInterface::mustSetUpFirst()` is true. |
+| Containers | `customer.signin.verify.methods` on **Two-step verification**, holding the recovery code's panel `customer.signin.verify.recovery` last; `customer.signin.security.sections` on **Sign-in & Security**; `customer.signin.login.alternatives` on the sign-in page. |
+| Templates | `verify.phtml` (block `Block\Verify`), `verify/recovery.phtml`, `security.phtml` (both pages' blocks `cacheable="false"`), `login/alternatives.phtml`. The second-step page moves `page.messages` into its card and has no `page.main.title`; its body has the class `customer-signin-verify-page`. |
+| Script and styles | `js/login-alternatives` moves the sign-in page's section to right after the form's actions toolbar and shows it. `web/css/source/_module.less` styles the section, the second-step card and the choices of **Sign-in & Security**; Luma and Blank based themes compile it. |
+| Plugins (storefront) | `after` on `Magento\Customer\Controller\Account\LoginPost::execute` and `Magento\Customer\Controller\Ajax\Login::execute`: a request that parked a sign-in for its second step answers with the **Two-step verification** page. `after` on `Magento\Customer\Model\Session::authenticate` (`Plugin\Customer\SendOwedSecondStepToSetUp`): answers `false` and redirects to `customersignin/security` when `Model\SecondStepSetUpGateInterface::mustSetUpFirst()` is true. |
+| Settings | **Customers** > **Sign-in Methods** > **Two-Step Verification Page** (`etc/adminhtml/system.xml`, see *Configuration*), read by `Model\ConfiguredSecondStepHelpLink`. |
 | Gate | Preference `Model\SecondStepSetUpGateInterface` → `Model\SecondStepSetUpGate` (global `etc/di.xml`). Its arguments, in `etc/frontend/di.xml` only: `openRequests` (`customer_sign_in` → `customersignin`, `sign_out` → `customer_account_logout`) and `exemptions` (empty). |
 
-The package registers no table, cron job, command, setting or ACL resource.
+The package registers no table, cron job, command or ACL resource.
 
 ## Extension points
 
@@ -142,7 +163,19 @@ A sign-in method module adds its controllers to the `customersignin` route and i
 </router>
 ```
 
-**2. A part on Finish signing in.** Add a block to `customer.signin.verify.methods` in the handle `customersignin_verify_index`. `ViewModel\Pending` gives the waiting customer's factors of one method. Show the part whenever the customer has a factor of the method, switched on or not: a customer who has a second step is still asked for it. This is the authenticator app's entry:
+**2. A panel on Two-step verification.** Add a block to `customer.signin.verify.methods` in the handle `customersignin_verify_index`. `ViewModel\Pending` gives the waiting customer's factors of one method. Print the panel whenever the customer has a factor of the method, switched on or not: a customer who has a second step is still asked for it. A panel that prints nothing is not offered. The page shows one panel at a time and orders the panels by their `sort_order`, lowest first. To find the panels it offers, the page renders every panel on every view and prints only the shown one, so a panel template must not change anything when it renders (send a code, write to the session). The panel prints its own heading (`<h1 class="customer-signin-verify-title">`), its instructions (`<p class="customer-signin-verify-intro">`) and its form; the page prints the rest of the card.
+
+The block's arguments that place it among the panels:
+
+| Argument | Type | Use |
+|---|---|---|
+| `panel_code` | string | The panel's code in the address (`?method=<code>`) and in the card's `data-panel` attribute. Letters, digits, `_`, `.` and `-`, at most 64. Without it the block's layout name is the code. |
+| `sort_order` | number | The panel's place, lowest first; the first panel the customer has is the one the page opens on. The passkey's is 10, the authenticator app's 20, the text message's 30 and the recovery code's 1000. Without it the place is 100. Panels of the same place keep the container's order. |
+| `switch_label` | string, translated | The words of the link that opens the panel from another one (**Use authenticator app instead**). Without it the link reads **Use another way to sign in**. |
+| `fallback_prompt` | string, translated | The question under the panel, before the links to the others (**Can't access your authenticator app?**). |
+| `help_link` | object implementing `Model\SecondStepHelpLinkInterface` and `Magento\Framework\View\Element\Block\ArgumentInterface`, as `ViewModel\SecondStepHelp` does | A link under the panel, before the links to the others, shown while its `getUrl()` gives an address. The recovery code's panel takes `ViewModel\SecondStepHelp`, the store's help link. |
+
+This is the authenticator app's entry:
 
 ```xml
 <referenceContainer name="customer.signin.verify.methods">
@@ -152,12 +185,15 @@ A sign-in method module adds its controllers to the `customersignin` route and i
         <arguments>
             <argument name="pending_view_model" xsi:type="object">Hryvinskyi\CustomerSignInFrontend\ViewModel\Pending</argument>
             <argument name="app_view_model" xsi:type="object">Hryvinskyi\CustomerSignInTotp\ViewModel\AuthenticatorApp</argument>
+            <argument name="panel_code" xsi:type="string">authenticator-app</argument>
+            <argument name="switch_label" xsi:type="string" translate="true">Use authenticator app instead</argument>
+            <argument name="fallback_prompt" xsi:type="string" translate="true">Can't access your authenticator app?</argument>
         </arguments>
     </block>
 </referenceContainer>
 ```
 
-**3. A section on Sign-in & Security.** Add a block to `customer.signin.security.sections` in the handle `customersignin_security_index`. `ViewModel\Security` lists the customer's factors of one method. A section removes a factor by posting `factor_id` and `form_key` to `getRemoveUrl()`, which removes a factor of any method after the recent-sign-in check. Give the block the argument `alternative_label` (translated) to offer the method instead of the first section while the customer sets up their first second step; a section without one is always shown open. The sections render in the container's order: `before="-"` puts a method first.
+**3. A section on Sign-in & Security.** Add a block to `customer.signin.security.sections` in the handle `customersignin_security_index`. `ViewModel\Security` lists the customer's factors of one method. A section removes a factor by posting `factor_id` and `form_key` to `getRemoveUrl()`, which removes a factor of any method after the recent-sign-in check. The sections render in the container's order: `before="-"` puts a method first. A section that prints nothing is left out; while the customer sets up their first second step and more than one section prints, every section is wrapped in `<div class="customer-signin-choice">` inside `<div class="customer-signin-choices">`.
 
 **3a. What lifts a hold on adding a method.** While an `EnrolmentAdmissionInterface` of the API package refuses the customer, the page shows its reason and the container `customer.signin.security.held` in place of the sections. A package that holds customers back puts there what lets them go on.
 
@@ -188,10 +224,12 @@ What an action may rely on:
 | Service | Use |
 |---|---|
 | `Model\StepUpResponderInterface::respond(): ?ResultInterface` | Call first in every action that adds a factor. `null` lets the change go on; a result signs the customer out with the step-up notice, and the action returns it unchanged. |
-| `Model\OutcomeResponderInterface` | `respond()` answers a `SignInOutcomeInterface` with a redirect, `respondJson()` with `{ok, redirectUrl}` or `{ok: false, message, redirectUrl?}` for a page script. A finished sign-in goes where the platform's sign-in goes; a due second step goes to **Finish signing in**; a refusal shows its message. |
+| `Model\OutcomeResponderInterface` | `respond()` answers a `SignInOutcomeInterface` with a redirect, `respondJson()` with `{ok, redirectUrl}` or `{ok: false, message, redirectUrl?}` for a page script. A finished sign-in goes where the platform's sign-in goes; a due second step goes to **Two-step verification**; a refusal shows its message. |
 | `Model\RefusalNoticesInterface::refusal(RefusalReason): Phrase` | The storefront's sentence for each refusal reason, the ones in the table above. A page or page script of another package words a refusal with it, so the customer reads one reason the same way everywhere. |
 | `Model\RefusalMessagesInterface::show(\Throwable)` | Shows a `SignInRefusedException` in its own words, and any other failure as `Something went wrong. Try again.`, logged. |
 | `Model\NewRecoveryCodesFlashInterface` | `put()` the recovery codes an enrolment returned, then redirect to `customersignin/security`, which shows them once. |
+| `Model\SecondStepPanelChoiceInterface` | `remember()` the code of the panel the visitor chose and `chosen()` read it back, for the waiting sign-in only. The second-step page remembers the `method` of its address; a controller that sends the visitor to the page with another panel open remembers that one. |
+| `Model\SecondStepHelpLinkInterface` | `getUrl()` (or `null` for no link) and `getLabel()` of a help link under a panel; `Model\ConfiguredSecondStepHelpLink` reads the store's settings. |
 | `ViewModel\Pending` | `getFactorsOfMethod()`, `getAttemptsLeft()`, `hasFailedAttempts()`, `hasRecoveryCodes()` for the waiting sign-in. |
 | `ViewModel\Security` | `getFactorsOfMethod()`, `isRecent()`, `getRemoveUrl()`, `getFormKey()` for the signed-in customer. |
 

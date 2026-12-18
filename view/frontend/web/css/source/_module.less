@@ -10,9 +10,17 @@
 //  lays its children out as actions of the row; one with `customer-signin-alternatives-line` takes a line of its own
 //  below them (a message).
 //
-//  The recovery codes just created: one panel with the codes in two columns, so that they are read, copied and
-//  printed as one list.
+//  The recovery codes just created sit in one panel with the codes in two columns, so that they are read, copied
+//  and printed as one list.
+//
+//  A first set-up of the second step shows the methods side by side as choices of equal weight, one under the
+//  other on narrow screens.
+//
+//  The second-step page is one compact card in the middle of the page holding the shown panel, its prompt and the
+//  links to the other panels, then the way back.
 //  _____________________________________________
+
+@customer-signin-verify__width: 440px;
 
 & when (@media-common = true) {
     .customer-signin-alternatives {
@@ -57,6 +65,122 @@
 
     .customer-signin-alternatives-line {
         margin: 0;
+    }
+
+    .customer-signin-choices {
+        display: grid;
+        gap: @indent__base;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        margin-bottom: @indent__l;
+    }
+
+    .customer-signin-choice {
+        border: 1px solid @border-color__base;
+        box-sizing: border-box;
+        padding: @indent__base;
+
+        > .block {
+            margin-bottom: 0;
+        }
+    }
+
+    .customer-signin-verify {
+        display: flex;
+        justify-content: center;
+        padding: @indent__l 0;
+    }
+
+    .customer-signin-verify-card {
+        border: 1px solid @border-color__base;
+        box-sizing: border-box;
+        max-width: @customer-signin-verify__width;
+        padding: @indent__l @indent__base;
+        width: 100%;
+
+        //  The message containers stay in the card while empty, so only a message itself takes room
+        .messages {
+            margin: 0;
+        }
+
+        .message {
+            margin: 0 0 @indent__base;
+        }
+
+        .fieldset {
+            margin-bottom: @indent__base;
+
+            > .field {
+                margin-bottom: 0;
+            }
+        }
+
+        .actions-toolbar {
+            margin: 0;
+
+            > .primary,
+            > .primary .action {
+                display: block;
+                float: none;
+                margin: 0;
+                width: 100%;
+            }
+        }
+    }
+
+    .customer-signin-verify-title {
+        font-size: @h2__font-size;
+        margin: 0 0 @indent__s;
+        text-align: center;
+    }
+
+    .customer-signin-verify-intro {
+        margin-bottom: @indent__base;
+        text-align: center;
+    }
+
+    .customer-signin-verify-attempts {
+        text-align: center;
+    }
+
+    .customer-signin-code {
+        font-variant-numeric: tabular-nums;
+        letter-spacing: .5em;
+        text-align: center;
+    }
+
+    .customer-signin-verify-other {
+        align-items: center;
+        border-top: 1px solid @border-color__base;
+        display: flex;
+        flex-direction: column;
+        gap: @indent__xs;
+        margin-top: @indent__base;
+        padding-top: @indent__base;
+        text-align: center;
+
+        .customer-signin-verify-prompt {
+            margin: 0;
+        }
+    }
+
+    .customer-signin-verify-back {
+        margin-top: @indent__base;
+        text-align: center;
+
+        .action.back {
+            background: none;
+            border: 0;
+            box-shadow: none;
+            color: @link__color;
+            padding: 0;
+
+            //  The arrow is drawn only: its empty alternative keeps it out of the link's accessible name
+            &:before {
+                content: '\2190';
+                content: '\2190' / '';
+                margin-right: @indent__xs;
+            }
+        }
     }
 
     .customer-signin-recovery-codes {

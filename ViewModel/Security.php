@@ -82,8 +82,8 @@ class Security implements ArgumentInterface
     /**
      * Whether the signed-in customer is setting up their first second step
      *
-     * True while they have no factor whose method makes a second step due. The page then shows the first method's
-     * section and folds each later one behind the words that offer it instead.
+     * True while they have no factor whose method makes a second step due. The page then shows the methods it offers
+     * side by side, as choices of equal weight.
      *
      * @return bool False when nobody is signed in
      */

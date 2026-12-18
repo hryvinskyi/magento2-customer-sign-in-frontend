@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <section id="customer_sign_in">
+            <group id="second_step_page" translate="label" sortOrder="15" showInDefault="1" showInWebsite="1"
+                   showInStore="1">
+                <label>Two-Step Verification Page</label>
+                <field id="help_url" translate="label comment" type="text" sortOrder="10" showInDefault="1"
+                       showInWebsite="1" showInStore="1">
+                    <label>Help Link Address</label>
+                    <comment>Where a customer who has no recovery code turns for help, shown under the recovery code form. A full address (https://…, mailto:…, tel:…) or a path of the store, such as contact. Leave empty to show no help link.</comment>
+                </field>
+                <field id="help_label" translate="label comment" type="text" sortOrder="20" showInDefault="1"
+                       showInWebsite="1" showInStore="1">
+                    <label>Help Link Text</label>
+                    <comment>The words of the help link. Empty means "Contact us".</comment>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

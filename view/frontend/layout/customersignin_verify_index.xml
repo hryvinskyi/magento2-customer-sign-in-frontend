@@ -9,26 +9,42 @@
 <page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" layout="1column"
       xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
     <head>
-        <title>Finish signing in</title>
+        <title>Two-step verification</title>
     </head>
     <body>
-        <referenceBlock name="page.main.title">
-            <action method="setPageTitle">
-                <argument translate="true" name="title" xsi:type="string">Finish signing in</argument>
-            </action>
-        </referenceBlock>
+        <attribute name="class" value="customer-signin-verify-page"/>
+        <!-- Each panel prints its own heading inside the card -->
+        <referenceBlock name="page.main.title" remove="true"/>
         <referenceContainer name="content">
             <!-- Prints the waiting customer's sign-in methods: private, never stored by the full-page cache -->
-            <block class="Magento\Framework\View\Element\Template"
+            <block class="Hryvinskyi\CustomerSignInFrontend\Block\Verify"
                    name="customer.signin.verify"
                    template="Hryvinskyi_CustomerSignInFrontend::verify.phtml"
                    cacheable="false">
                 <arguments>
                     <argument name="view_model" xsi:type="object">Hryvinskyi\CustomerSignInFrontend\ViewModel\Pending</argument>
                 </arguments>
-                <!-- Each sign-in method that answers a second step adds one block here -->
-                <container name="customer.signin.verify.methods" as="methods" label="Second-step methods"/>
+                <!-- Each way to answer the second step adds its panel here; the page shows one of them. See
+                     Block\Verify for the arguments a panel gives -->
+                <container name="customer.signin.verify.methods" as="methods" label="Second-step methods">
+                    <!-- Last: the way out for a customer who cannot use any of their methods -->
+                    <block class="Magento\Framework\View\Element\Template"
+                           name="customer.signin.verify.recovery"
+                           template="Hryvinskyi_CustomerSignInFrontend::verify/recovery.phtml">
+                        <arguments>
+                            <argument name="view_model" xsi:type="object">Hryvinskyi\CustomerSignInFrontend\ViewModel\Pending</argument>
+                            <argument name="panel_code" xsi:type="string">recovery</argument>
+                            <argument name="sort_order" xsi:type="number">1000</argument>
+                            <argument name="switch_label" xsi:type="string" translate="true">Use a recovery code instead</argument>
+                            <argument name="fallback_prompt" xsi:type="string" translate="true">Don't have a recovery code?</argument>
+                            <argument name="help_link" xsi:type="object">Hryvinskyi\CustomerSignInFrontend\ViewModel\SecondStepHelp</argument>
+                        </arguments>
+                    </block>
+                </container>
             </block>
         </referenceContainer>
+        <!-- A wrong answer's message is shown inside the card, above the panel. The move takes no alias: an alias makes
+             the platform detach the moved container's own child of that alias, here its messages block. -->
+        <move element="page.messages" destination="customer.signin.verify"/>
     </body>
 </page>

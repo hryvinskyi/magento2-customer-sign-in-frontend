@@ -28,8 +28,7 @@
                     <argument name="recovery_view_model" xsi:type="object">Hryvinskyi\CustomerSignInFrontend\ViewModel\RecoveryCodes</argument>
                     <argument name="security_view_model" xsi:type="object">Hryvinskyi\CustomerSignInFrontend\ViewModel\Security</argument>
                 </arguments>
-                <!-- Each sign-in method a customer can add adds its section here; an optional alternative_label
-                     argument offers it instead of the first section while the customer sets up a first second step -->
+                <!-- Each sign-in method a customer can add adds its section here, in the order the page shows them -->
                 <container name="customer.signin.security.sections" as="sections" label="Sign-in method sections"/>
                 <!-- Shown in place of the sections while an enrolment admission holds the customer back: what lifts the hold -->
                 <container name="customer.signin.security.held" as="held" label="What lets the customer add a sign-in method"/>

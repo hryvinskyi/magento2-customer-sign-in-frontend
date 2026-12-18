@@ -20,14 +20,35 @@ export class SecondStepPage {
         await expect(this.page).toHaveURL(/\/customersignin\/verify\/?$/);
     }
 
+    /** The heading of the panel the page shows. */
+    heading(): Locator {
+        return this.page.locator('.customer-signin-verify-title');
+    }
+
     /** The field for the code of the authenticator app. */
     appCodeField(): Locator {
-        return this.page.getByLabel('Code from your authenticator app');
+        return this.page.getByLabel('Verification code');
+    }
+
+    /** The field for a recovery code. */
+    recoveryCodeField(): Locator {
+        return this.page.getByLabel('Recovery code');
+    }
+
+    /** The link that opens another way to confirm it is you, by its words. */
+    switchLink(name: string): Locator {
+        return this.page.getByRole('link', { name, exact: true });
     }
 
     /** Gives the code the authenticator app shows. */
     async verifyWithAppCode(code: string): Promise<void> {
         await this.appCodeField().fill(code);
-        await this.page.getByRole('button', { name: 'Verify' }).click();
+        await this.page.getByRole('button', { name: 'Verify and sign in' }).click();
+    }
+
+    /** Gives a recovery code and presses Enter, as a customer who pastes one does. */
+    async verifyWithRecoveryCode(code: string): Promise<void> {
+        await this.recoveryCodeField().fill(code);
+        await this.recoveryCodeField().press('Enter');
     }
 }

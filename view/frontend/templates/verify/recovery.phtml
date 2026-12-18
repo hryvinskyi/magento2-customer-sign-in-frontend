@@ -1,0 +1,59 @@
+<?php
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+
+/**
+ * The recovery code's panel of the second-step page, shown when the waiting customer has recovery codes
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+
+use Hryvinskyi\CustomerSignInFrontend\ViewModel\Pending;
+
+$pending = $block->getData('view_model');
+if (!$pending instanceof Pending || !$pending->hasRecoveryCodes()) {
+    return;
+}
+?>
+<form class="form customer-signin-recovery"
+      method="post"
+      action="<?= $escaper->escapeUrl($block->getUrl('customersignin/recovery/verify')) ?>">
+    <?= $block->getBlockHtml('formkey') ?>
+    <h1 class="customer-signin-verify-title"><?= $escaper->escapeHtml(__('Sign in with a recovery code')) ?></h1>
+    <p class="customer-signin-verify-intro">
+        <?= $escaper->escapeHtml(__(
+            'Enter one of the recovery codes you saved when setting up two-step verification. '
+            . 'Each recovery code can only be used once.'
+        )) ?>
+    </p>
+    <fieldset class="fieldset">
+        <div class="field required">
+            <label class="label" for="customer-signin-recovery-code">
+                <span><?= $escaper->escapeHtml(__('Recovery code')) ?></span>
+            </label>
+            <div class="control">
+                <input type="text"
+                       name="code"
+                       id="customer-signin-recovery-code"
+                       class="input-text"
+                       placeholder="<?= $escaper->escapeHtmlAttr(__('Enter your recovery code')) ?>"
+                       autocomplete="off"
+                       inputmode="text"
+                       autocapitalize="characters"
+                       spellcheck="false"
+                       required>
+            </div>
+        </div>
+    </fieldset>
+    <div class="actions-toolbar">
+        <div class="primary">
+            <button type="submit" class="action primary">
+                <span><?= $escaper->escapeHtml(__('Verify and sign in')) ?></span>
+            </button>
+        </div>
+    </div>
+</form>

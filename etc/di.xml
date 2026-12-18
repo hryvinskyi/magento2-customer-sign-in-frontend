@@ -24,6 +24,12 @@
                 type="Hryvinskyi\CustomerSignInFrontend\Model\RefusalMessages"/>
     <preference for="Hryvinskyi\CustomerSignInFrontend\Model\SecondStepSetUpGateInterface"
                 type="Hryvinskyi\CustomerSignInFrontend\Model\SecondStepSetUpGate"/>
+    <preference for="Hryvinskyi\CustomerSignInFrontend\Model\SecondStepPanelChoiceInterface"
+                type="Hryvinskyi\CustomerSignInFrontend\Model\SessionSecondStepPanelChoice"/>
+    <preference for="Hryvinskyi\CustomerSignInFrontend\Model\ShownPanelInterface"
+                type="Hryvinskyi\CustomerSignInFrontend\Model\ShownPanel"/>
+    <preference for="Hryvinskyi\CustomerSignInFrontend\Model\SecondStepHelpLinkInterface"
+                type="Hryvinskyi\CustomerSignInFrontend\Model\ConfiguredSecondStepHelpLink"/>
 
     <virtualType name="HryvinskyiCustomerSignInFrontendAddressedResultFactory"
                  type="Magento\Framework\Controller\ResultFactory">
@@ -53,6 +59,11 @@
         </arguments>
     </type>
     <type name="Hryvinskyi\CustomerSignInFrontend\Model\NewRecoveryCodesFlash">
+        <arguments>
+            <argument name="session" xsi:type="object">Magento\Customer\Model\Session\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\CustomerSignInFrontend\Model\SessionSecondStepPanelChoice">
         <arguments>
             <argument name="session" xsi:type="object">Magento\Customer\Model\Session\Proxy</argument>
         </arguments>

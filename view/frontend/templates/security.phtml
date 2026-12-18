@@ -9,9 +9,9 @@
  * The Sign-in & Security page: the notice of the store's second-step requirement while the customer owes a second
  * step, each method's section, then the recovery codes with the codes just created
  *
- * While the customer sets up their first second step, the first section is shown and each later one is folded behind
- * the words that offer its method instead. While the store holds the customer back from adding a method, the reason
- * and what lifts the hold are shown in place of the sections.
+ * While the customer sets up their first second step and more than one method is offered, the sections are shown side
+ * by side as choices of equal weight. While the store holds the customer back from adding a method, the reason and
+ * what lifts the hold are shown in place of the sections.
  *
  * @var \Hryvinskyi\CustomerSignInFrontend\Block\Security $block
  * @var \Magento\Framework\Escaper $escaper
@@ -29,6 +29,7 @@ $newCodes = $recovery->takeNewCodes();
 $secondStepNotice = $security->getSecondStepNotice();
 $hold = $security->getSetUpHold();
 $firstSetUp = $security->isFirstSetUp();
+$sections = $hold === null ? $block->getSections() : [];
 ?>
 <div class="customer-signin-security">
     <?php if ($secondStepNotice !== null): ?>
@@ -47,16 +48,18 @@ $firstSetUp = $security->isFirstSetUp();
             <span><?= $escaper->escapeHtml($hold) ?></span>
         </div>
         <?= $block->getChildHtml('held') ?>
+    <?php elseif ($firstSetUp && count($sections) > 1): ?>
+        <p class="customer-signin-choices-intro">
+            <?= $escaper->escapeHtml(__('Choose one of these ways to confirm it is you when you sign in.')) ?>
+        </p>
+        <div class="customer-signin-choices">
+            <?php foreach ($sections as $section): ?>
+                <div class="customer-signin-choice"><?= /* @noEscape */ $section ?></div>
+            <?php endforeach; ?>
+        </div>
     <?php else: ?>
-        <?php foreach ($block->getSections() as $position => $section): ?>
-            <?php if ($firstSetUp && $position > 0 && $section['alternative'] !== null): ?>
-                <details class="customer-signin-alternative">
-                    <summary><?= $escaper->escapeHtml($section['alternative']) ?></summary>
-                    <?= /* @noEscape */ $section['html'] ?>
-                </details>
-            <?php else: ?>
-                <?= /* @noEscape */ $section['html'] ?>
-            <?php endif; ?>
+        <?php foreach ($sections as $section): ?>
+            <?= /* @noEscape */ $section ?>
         <?php endforeach; ?>
     <?php endif; ?>
 

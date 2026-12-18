@@ -5,6 +5,38 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-18
+
+### Added
+- **Two-Step Verification Page** under **Stores** > **Settings** > **Configuration** > **Customers** > **Sign-in Methods**:
+  **Help Link Address** (`customer_sign_in/second_step_page/help_url`) and **Help Link Text**
+  (`customer_sign_in/second_step_page/help_label`), the link under the recovery code's panel for a customer who has
+  no recovery code. Empty shows no link.
+- The panel arguments of a block in `customer.signin.verify.methods`: `panel_code`, `sort_order`, `switch_label`,
+  `fallback_prompt` and `help_link`. A panel without `sort_order` takes the place 100, after the methods of this
+  suite; a panel without `switch_label` is opened by **Use another way to sign in**.
+- `Model\SecondStepPanelChoiceInterface` and `Model\SecondStepHelpLinkInterface` (`@api`), and
+  `ViewModel\SecondStepHelp`, the store's help link as a layout argument.
+- Requires `magento/module-config`.
+
+### Changed
+- The second-step page is **Two-step verification**: one card that shows one way to confirm it is the customer at a
+  time, with links to the others under it. The page opens on the panel with the lowest `sort_order`;
+  `verify/index?method=<code>` opens another one, and the page keeps that choice for the waiting sign-in, also after
+  a wrong entry. The page's messages show inside the card.
+- The recovery code's panel is the block `customer.signin.verify.recovery`, last in
+  `customer.signin.verify.methods` (`sort_order` 1000), with the heading **Sign in with a recovery code** and the button
+  **Verify and sign in**. **Cancel** is **Back to sign in**, on the first panel only.
+- On a customer's first second step, **Sign-in & Security** shows every method's section side by side as a choice,
+  under `Choose one of these ways to confirm it is you when you sign in.`, instead of folding all but the first.
+
+### Removed
+- The `alternative_label` argument of a block in `customer.signin.security.sections`, and the fold
+  `<details class="customer-signin-alternative">` it made. A method package that gives the argument still works; the
+  argument does nothing.
+- The phrases `Finish signing in`, `Use a recovery code`, `Cannot use your second step? Enter one of the recovery
+  codes you saved. Each code works once.` and `Cancel` from the package's translations.
+
 ## [1.1.1] - 2026-12-16
 
 ### Changed
